@@ -1,0 +1,16 @@
+{
+  "schema": "planks_height_normal026_v1",
+  "production_contract": "0.2.6-native16-planks-height-normal-v1",
+  "gain": 13.695512745349891,
+  "radial_slope_P95": 0.5845898125633129,
+  "train": [
+    "oak_planks",
+    "spruce_planks",
+    "birch_planks"
+  ],
+  "jungle": "review only",
+  "source": "SPBR rawRG signedXY/positiveZ slopes; actual025finalAcode exactly authorA",
+  "runtime": "actual final8bitA/255 -> periodic centered axisHW16 D -> gainD -> radial P95 tanh -> positiveZ normalize; no smoothing/H/mask/AO/S changes; no reference inputs",
+  "calibration_runs": 1,
+  "target_images_or_masks_stored": false
+}

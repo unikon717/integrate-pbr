@@ -1,0 +1,64 @@
+{
+  "profile": "legacy_spbr_v1",
+  "runner_verified_version": "0.2.305",
+  "files": [
+    {
+      "file": "planks_ao_fourier_mask_depth_diagnostic.pt",
+      "bytes": 29653,
+      "sha256": "7a531dd2b42705842b82d4df56d157e1f4ba68537f75ea9170694e66b587b98c",
+      "mtime_ns": 1793136395556531100
+    },
+    {
+      "file": "planks_specular_meanfit.json",
+      "bytes": 600,
+      "sha256": "c385fba554e225f849f9136d785d4093826bfebe1dccae80935267b43a31190d",
+      "mtime_ns": 1793142271261588300
+    },
+    {
+      "file": "intergratepbr_surface_baseline_0_2_5.json",
+      "bytes": 19044,
+      "sha256": "2ac23d60a127b040244cd19ca7f0661d566eccc5a9a26dabc87c7e43c959ce0d",
+      "mtime_ns": 1794168864551715800
+    },
+    {
+      "file": "planks_input_seam_full_coverage_diagnostic.pt",
+      "bytes": 45881,
+      "sha256": "53e76b2ac5573a786fb7fa1c761da122c70d34b81835439a05e766cf175c3863",
+      "mtime_ns": 1794151078278122000
+    },
+    {
+      "file": "planks_input_seam_height_profile.json",
+      "bytes": 1404,
+      "sha256": "3665330f5d4b9e71b38e118372c1608c0053ad6d5cfaaa4ea838185cc468d7f1",
+      "mtime_ns": 1794147886164273800
+    },
+    {
+      "file": "masonry_input_seam_diagnostic.pt",
+      "bytes": 46045,
+      "sha256": "ac9a5f15ae0d6d3252ad2ef2efec7e3b8847846e54c7d25c77dd881cf1e4d3f0",
+      "mtime_ns": 1794165448598501000
+    },
+    {
+      "file": "planks_height_normal_0_2_6.json",
+      "bytes": 633,
+      "sha256": "309e08fc72eb2dc09f61543c8af6c158cc2fd5967eaa7f12445be29c9cd3f928",
+      "mtime_ns": 1794170633050836700
+    },
+    {
+      "file": "endgrain_local_rank_diagnostic.pt",
+      "bytes": 45737,
+      "sha256": "18a5bdf41ab69109963dc27f4cf8cc4f0495b3269dd18acac50d2b207face5fb",
+      "mtime_ns": 1794195026644578100
+    },
+    {
+      "file": "masonry_tiles_augmentation_diagnostic_2026_11_09.pt",
+      "bytes": 46017,
+      "sha256": "7ec2b88829e60c88e0c826f0247ee65d93dc811c9b4031c77d928fb68dd8e0de",
+      "mtime_ns": 1794204998662860900
+    }
+  ],
+  "total_model_bytes": 235014,
+  "file_count": 9,
+  "PT": 5,
+  "JSON": 4
+}

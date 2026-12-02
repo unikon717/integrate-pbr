@@ -1,0 +1,38 @@
+{
+  "schema": "planks_input_seam_height_profile_v1",
+  "board_level": 1.0,
+  "seam_level": 0.9254901960784314,
+  "contract": {
+    "mapping": "where(finalH | finalV, seam_level, board_level); union once, no taper/width/coordinate gate",
+    "localizer": "planks_input_seam_hard_negative_diagnostic.pt RF5 .5 then frozen H1/H2/Vcomplete",
+    "scope": "shared SPBR plateau style hypothesis; no TF physical height GT; parameters contain no masks/images"
+  },
+  "provenance": {
+    "train_names": [
+      "oak_planks",
+      "spruce_planks",
+      "birch_planks"
+    ],
+    "source_contracts": [
+      {
+        "source": "D:\\MinecraftMods\\textures\\sam3_region_evaluation\\oak_planks_surface_targets.npz",
+        "status": "accepted",
+        "validity": "legacy accepted surface + finite height, exact raw A code compatibility",
+        "valid_pixels": 256
+      },
+      {
+        "source": "D:\\MinecraftMods\\textures\\sam3_region_evaluation\\spruce_planks_surface_targets.npz",
+        "status": "accepted",
+        "validity": "explicit height_valid",
+        "valid_pixels": 256
+      },
+      {
+        "source": "D:\\MinecraftMods\\textures\\sam3_region_evaluation\\birch_planks_surface_targets.npz",
+        "status": "accepted",
+        "validity": "explicit height_valid",
+        "valid_pixels": 256
+      }
+    ],
+    "jungle_used_for_fit": false
+  }
+}

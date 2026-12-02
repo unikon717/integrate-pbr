@@ -1,0 +1,18 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="intergratepbr"
+version="${mod_version}"
+displayName="intergratePBR"
+description="Optional material/structure PBR completion for planks, log faces, mineral masonry and ground; preserves authored files. External parameters/models, no bundled weights or reference textures."
+[[dependencies.intergratepbr]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,)"
+side="CLIENT"
+[[dependencies.intergratepbr]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="CLIENT"

@@ -1,0 +1,26 @@
+{
+  "schema": "three_scalar_meanfit_v1",
+  "scope": "reviewed_four_planks",
+  "branches": {
+    "G": "dielectric_f0",
+    "B": "porosity"
+  },
+  "learned_parameters": {
+    "smoothness": 0.47058823704719543,
+    "dielectric_f0": 0.0,
+    "porosity": 0.21875
+  },
+  "fit": "closed-form train valid target mean, each scalar separately",
+  "train_names": [
+    "oak_planks",
+    "spruce_planks",
+    "birch_planks"
+  ],
+  "valid_counts": {
+    "smoothness": 768,
+    "dielectric_f0": 768,
+    "porosity": 768
+  },
+  "runtime_not_reference_pixels": true,
+  "parameter_count": 3
+}

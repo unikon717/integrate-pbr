@@ -1,0 +1,284 @@
+{
+  "schema": "intergratepbr_material_structure_classification_v1",
+  "scope": "normal material and structure labels only; not per-block coefficients or quality patches",
+  "entries": {
+    "minecraft:stone_bricks": {
+      "material": "stone",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "minecraft:stone_bricks",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/recipe/stone_bricks.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/stone_bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:mossy_stone_bricks": {
+      "material": "stone",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "minecraft:stone_bricks",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/tags/block/stone_bricks.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/mossy_stone_bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:cracked_stone_bricks": {
+      "material": "stone",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "minecraft:stone_bricks",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/tags/block/stone_bricks.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/cracked_stone_bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:deepslate_bricks": {
+      "material": "stone",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/recipe/deepslate_bricks.json",
+          "data/minecraft/recipe/polished_deepslate.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/deepslate_bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:nether_bricks": {
+      "material": "stone",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/recipe/nether_bricks.json",
+          "data/minecraft/recipe/nether_brick.json",
+          "data/c/tags/item/bricks/nether.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/nether_bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:quartz_bricks": {
+      "material": "quartz",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/recipe/quartz_bricks.json",
+          "data/minecraft/recipe/quartz_block.json",
+          "data/c/tags/item/gems/quartz.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/quartz_bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:bricks": {
+      "material": "ceramic",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/recipe/bricks.json",
+          "data/minecraft/recipe/brick.json",
+          "data/c/tags/item/bricks/normal.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:mud_bricks": {
+      "material": "soil",
+      "structure": "masonry",
+      "processing": "processed",
+      "required_tag": "",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/recipe/mud_bricks.json",
+          "data/minecraft/recipe/packed_mud.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "native_albedo_topology_observation",
+        "source_resource": "minecraft:textures/block/mud_bricks.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "visible block/mortar topology in native albedo, not a shared joint grid or physical H target",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:dirt": {
+      "material": "soil",
+      "structure": "ground",
+      "processing": "natural",
+      "required_tag": "minecraft:dirt",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/tags/block/dirt.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "reviewed_ground_semantics",
+        "source_resource": "minecraft:textures/block/dirt.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "non-masonry ground texture semantics; not a pure physical soil claim",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:coarse_dirt": {
+      "material": "soil",
+      "structure": "ground",
+      "processing": "natural",
+      "required_tag": "minecraft:dirt",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/tags/block/dirt.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "reviewed_ground_semantics",
+        "source_resource": "minecraft:textures/block/coarse_dirt.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "non-masonry ground texture semantics; not a pure physical soil claim",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:rooted_dirt": {
+      "material": "soil",
+      "structure": "ground",
+      "processing": "natural",
+      "required_tag": "minecraft:dirt",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/tags/block/dirt.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "reviewed_ground_semantics",
+        "source_resource": "minecraft:textures/block/rooted_dirt.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "non-masonry ground texture semantics; not a pure physical soil claim",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:mud": {
+      "material": "soil",
+      "structure": "ground",
+      "processing": "natural",
+      "required_tag": "minecraft:dirt",
+      "material_evidence": {
+        "kind": "official_tag_or_recipe_material_chain",
+        "sources": [
+          "data/minecraft/tags/block/dirt.json"
+        ],
+        "boundary": "source material/processing only, not proof of brick seams or physical purity"
+      },
+      "structure_evidence": {
+        "kind": "reviewed_ground_semantics",
+        "source_resource": "minecraft:textures/block/mud.png",
+        "review_status": "reviewed_source_topology_only",
+        "boundary": "classification only; no pixel targets, coordinates, strength or prescribed seam grid",
+        "observation": "non-masonry ground texture semantics; not a pure physical soil claim",
+        "review_basis": "2026-11-08 actual unique comparison native-albedo first column; not blind evaluation"
+      }
+    },
+    "minecraft:chiseled_stone_bricks": {
+      "material": "stone",
+      "structure": "unknown",
+      "processing": "decorative",
+      "required_tag": "minecraft:stone_bricks",
+      "material_evidence": {
+        "kind": "official_tag",
+        "sources": [
+          "data/minecraft/tags/block/stone_bricks.json"
+        ]
+      },
+      "structure_evidence": {
+        "kind": "no_masonry_evidence",
+        "review_status": "unsupported",
+        "boundary": "tag family does not establish masonry seams; do not assign masonry profile"
+      }
+    }
+  },
+  "disabled_groups": []
+}

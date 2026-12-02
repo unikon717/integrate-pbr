@@ -1,42 +1,21 @@
-# Integrate PBR
+# intergratePBR
 
-Integrate PBR 是面向 **Minecraft Java 版 1.21.1 / NeoForge** 的客户端模组。它为已安装内容模组的方块和物品生成一个可选择启用的 **labPBR 资源包**，让支持 labPBR 的光影能够读取法线、高度和材质反射信息。
+Minecraft Java 1.21.1 / NeoForge 21.1.265 客户端自动 LabPBR 生成项目。保留用户原色、透明度和作者提供的 N/S 贴图；在已有材质与结构证据支持时补充缺失通道，生成一个可选资源包。
 
-很多内容模组提供了精美的颜色贴图，却没有配套的 PBR 贴图。Integrate PBR 会查找这些模组实际使用的贴图，生成缺少的 `_n.png` 和 `_s.png`，并将结果放进**同一个资源包**。玩家可以在游戏的资源包界面决定是否使用它。
+当前基线：0.2.305-fullspanmetal-20261130（已在本地测试实例运行；视觉与异构布局泛化仍待确认）。源码来自最新 Java 与配套外置 Python，而非旧 GitHub 原型。正式轻量运行模型含五个 CPU checkpoint 和四个 JSON 参数，共 235,014 字节，需保留原文件名。
 
-## 它会做什么
+## 构建
+安装 JDK 21。运行 Linux/macOS 的 ./gradlew build 或 Windows 的 gradlew.bat build。JAR 在 build/libs。无需安装本地游戏或训练模型即可编译。历史离线检查依赖私有测试素材及旧路径，未作为可移植 Gradle 任务发布。
 
-- 从已注册的方块和物品出发，沿常规模型引用寻找模组贴图；不处理原版贴图，也不覆盖其他资源包已有的 PBR 图。
-- 根据名称、同一模组中的材质家族和贴图本身，推断木材、石材、金属等材质。混合贴图中的部分区域可以分别使用木质和金属参数。
-- 只沿原图已有的清楚纹路制作起伏。对适合增强的低分辨率方块，颜色图仅做最近邻放大，保留原有颜色、图案、板缝、砖缝和年轮。
-- 缓存生成结果。贴图、模组和手动选择没有变化时，下次启动会复用已有文件。
-- 把不确定的分类列入待复核清单，允许玩家禁用某个物品或方块的自动生成，或手动指定材质类型。
+## Python 安装
+建议 Python 3.12。安装 requirements.txt 中的依赖；执行 python pbr_surface_diagnostic.py --check-install models 检查正式九项模型。原生16及严格整数倍最近邻木板可 CPU 运行；非整数重复高清木板法线需要独立旧版 SAM2 组件，缺少时延期。
 
-这个过程在本地完成，不需要内置视觉模型，也不需要联网分析贴图。生成质量取决于原图能提供多少可靠线索；遇到结构不明确的贴图，模组会采用保守的效果。
+## 客户端
+将 JAR 放入游戏实例 mods；将 pbr_surface_diagnostic.py 放入实例 intergratepbr/，九个模型文件放入 intergratepbr/models/。将 config/intergratepbr-client.toml 中 modelProfile 设为 legacy_spbr_v1，python 指向已安装依赖的解释器，generatorScript、modelRoot、runtimeWork 和 sam2Source 使用 @instance。首次成功发布后，在资源包界面自行启用 intergratepbr_generated.zip。
 
-## 使用
+## 边界
+SPBR 等资源包仅作为此前开发监督，不是运行时输入。本仓库不含参考图片、第三方资源包、实验权重、SAM2/SAM3 大模型、游戏实例、个人运行记录或生成贴图。历史诊断代码保留以保证完整源码；其中路径与训练输入仅适用于原开发环境，不代表公开运行入口。
 
-需要 Minecraft **1.21.1**、对应的 **NeoForge**，以及支持 **labPBR** 的光影环境。把构建好的模组 JAR 放入游戏实例的 `mods` 文件夹。游戏启动后，在「选项 → 资源包」中启用 **Integrate PBR - generated labPBR maps**。生成的单一资源包位于该实例的 `resourcepacks/IntegratePBR_Generated`。
+不重绘原图，不按特定模组或样本名称强化，不把参考数据和预制结果作为运行时输入。现有模型与生成策略的作用范围有限，游戏中的最终观感需实测。
 
-如需修正自动判断，手持物品或用准星指向方块后，在聊天栏使用：
-
-```text
-/integratepbr held status
-/integratepbr held type metal
-/integratepbr held disable
-/integratepbr held auto
-```
-
-把 `held` 换成 `block` 可操作所指方块。`type` 可选 `generic`、`fabric`、`leather`、`metal`、`wood`、`stone`、`glass`、`plant`、`leaves`、`wood_metal`；`auto` 清除手动选择。输入 `/integratepbr review` 可以查看待复核的自动分类。选择保存在游戏实例的配置文件中。
-
-## 当前范围
-
-项目仍在迭代。常规 JSON 模型引用和约定路径下的盔甲贴图是目前的主要覆盖范围；特殊模型加载器、实体渲染贴图及部分程序绘制的贴图可能遗漏。自动分类也不能从颜色贴图准确还原真实材质。游戏内最终观感需要玩家自行判断和调整。
-
-多个对象共用同一张贴图时，对其中一个对象禁用生成会同时影响使用该贴图的其他对象。资源包只在本机游戏实例中生成，不包含参考资源包的贴图。
-
-## 从源码构建
-
-安装 **JDK 21**，在项目目录运行 `./gradlew build`（Windows 使用 `gradlew.bat build`）。构建好的 JAR 在 `build/libs/`。开发客户端可用 `./gradlew runClient` 启动。Gradle Wrapper 已包含在仓库中，无须单独安装 Gradle。
-
-参与开发、按模块定位代码或部署请看 [合作者指南](guidance.md)；主要改动见 [CHANGELOG.md](CHANGELOG.md)，早期实验记录保留在 [docs/history](docs/history)。
+License: All Rights Reserved (per existing mod metadata).

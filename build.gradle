@@ -1,71 +1,18 @@
-plugins {
-    id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.147'
-    id 'idea'
-}
-
-version = mod_version
-group = mod_group_id
-base { archivesName = mod_id }
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.148' }
+version = '0.2.305-fullspanmetal-20261130'
+group = 'dev.intergratepbr'
+base { archivesName = 'intergratepbr' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
-tasks.named('wrapper', Wrapper).configure {
-    distributionType = Wrapper.DistributionType.BIN
+sourceSets.main.java.srcDirs = ['src/main/java']
+sourceSets.main.resources.srcDirs = ['src/main/resources']
+neoForge { version = '21.1.265'; mods { intergratepbr { sourceSet sourceSets.main } } }
+repositories { mavenCentral() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('processResources') {
+ def modVersion = project.version.toString()
+ inputs.property('mod_version', modVersion)
+ filesMatching('META-INF/neoforge.mods.toml') {
+  expand(mod_version: modVersion)
+ }
 }
 
-neoForge {
-    version = project.neo_version
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
-    runs {
-        client {
-            client()
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
-        }
-    }
-    mods {
-        "${mod_id}" { sourceSet(sourceSets.main) }
-    }
-}
-
-// Generate loader metadata for both Gradle builds and IDE imports.
-var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
-    var replaceProperties = [
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-    ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from 'src/main/templates'
-    into 'build/generated/sources/modMetadata'
-}
-sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-}
-
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
-    }
-}
-
-// The offline suite uses a main method, not a JUnit runner.
-tasks.register('surfaceRegression', JavaExec) {
-    dependsOn tasks.named('testClasses')
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'dev.integratepbr.texture.SurfaceRegression'
-}
-tasks.named('check') { dependsOn tasks.named('surfaceRegression') }
-tasks.named('test') { failOnNoDiscoveredTests = false }

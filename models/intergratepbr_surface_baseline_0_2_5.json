@@ -1,0 +1,536 @@
+{
+  "schema": "intergratepbr_surface_conservative_v7",
+  "version": "0.2.5",
+  "contract": {
+    "q": "tanh(max(periodic3x3mean(Y)-Y,0)/max(populationstd(Y),1/255));Y=.2126R+.7152G+.0722B onRGB/255",
+    "height": "h_top-depth*q; depth fitted once bounded0..trainrange; no output height clamp",
+    "log_normal": "shared macroOLS basis[1,2(x+.5)/W-1,2(y+.5)/H-1] -> slopeXY, normalize[sx,sy,1]; no runtime sample IDs",
+    "stone_normal": "Dx=-.5*(Hright-Hleft)*W/16;Dy=-.5*(Hdown-Hup)*H/16; slope=s*tanh(k*D/max(s,1e-6));s0->0; no Y flip",
+    "AO_S": "profile train AO mean; RGB_s three physical scalar means, dielectricF0/porosity branches, no alpha/emission",
+    "scope": "shared profiles, macro approximation; no physical claim, no runtime reference/mask/table",
+    "response_scale": "bark_side/stone: compute old H0/slopes0 first, then H=top-.5*(top-H0), slopes=.5*slopes0; no quartering; others unchanged",
+    "end_normal": "H depth=min(1.5*olddepth,top-trainmin); periodic centered D per-axisHW/16; one positive combined RMS gain, per-axis source slope absP95 tanh; no reference at runtime",
+    "granular": "q existing periodic3x3 dark concavity; top=maxH, d=clip(sum(q*(top-H))/max(sum(q\u00b2),1e-12),0,top-minH); H=top-d*q; D periodic centered gradient axisHW/16; k_i=sum(D_i*sourceSlope_i)/max(sum(D_i\u00b2),1e-12), signed least squares; axis abs(sourceSlope)P95 tanh; AO/S valid source means; no runtime reference",
+    "dual_response": "c=(Y-periodic3x3mean(Y))/max(stdY,1/255), Y=.2126R+.7152G+.0722B onRGB/255; qb=tanh(max(c,0)),qd=tanh(max(-c,0)); each depth=clip(sum(q*(top-Href))/max(sumq\u00b2,1e-12),0,top-minHref); H=top-bb*qb-bd*qd; mutually exclusive responses, no outputclamp/coordinates; N periodicaxisHW/16 signedLS/P95tanh; AO/RGmeans,quartzSSS rawBmean",
+    "masonry": "native16 only, RGBA population zscore -> frozenRF5single10465 -> raw sigmoid>=.5, no postprocessing; H=where(pred,seamlevel,facelevel) no q residual; N periodiccentereddifference axisHW/16, fixed axis signedLS/P95 from predicted-mask H; no runtime reference/GT/target masks"
+  },
+  "profiles": {
+    "log_bark_side": {
+      "height_supported": true,
+      "ao_mean": 0.9767156862745099,
+      "height_top": 1.0,
+      "height_depth": 0.13467130555612053,
+      "height_train_min": 0.7686274509803922,
+      "normal_kind": "macro_OLS",
+      "normal_coefficients": [
+        [
+          0.01912882656163674,
+          -0.00968405177646212
+        ],
+        [
+          0.522456169254809,
+          -0.006566763287492629
+        ],
+        [
+          3.182475301476925e-17,
+          -1.0223345218403453e-18
+        ]
+      ],
+      "specular_scalar": {
+        "smoothness": 0.16470588235294117,
+        "dielectric_f0": 0.043137254901960784,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "oak_log",
+          "spruce_log"
+        ],
+        "reference": "SPBR22_5 development supervision; cobble uses own reference albedo, not vanillaGT",
+        "no_runtime_source_images": true
+      },
+      "response_scale": 0.5
+    },
+    "log_stripped_side": {
+      "height_supported": false,
+      "ao_mean": 0.9767156862745099,
+      "normal_kind": "macro_OLS",
+      "normal_coefficients": [
+        [
+          0.01912882656163674,
+          -0.00968405177646212
+        ],
+        [
+          0.522456169254809,
+          -0.006566763287492629
+        ],
+        [
+          3.182475301476925e-17,
+          -1.0223345218403453e-18
+        ]
+      ],
+      "specular_scalar": {
+        "smoothness": 0.5882352941176471,
+        "dielectric_f0": 0.0,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "stripped_oak_log",
+          "stripped_spruce_log"
+        ],
+        "reference": "SPBR22_5 development supervision; cobble uses own reference albedo, not vanillaGT",
+        "no_runtime_source_images": true
+      }
+    },
+    "log_endgrain": {
+      "height_supported": true,
+      "ao_mean": 0.9394607843137255,
+      "height_top": 1.0,
+      "height_depth": 0.03529411764705881,
+      "height_train_min": 0.9647058823529412,
+      "normal_kind": "end_height_gradient_bounded",
+      "specular_scalar": {
+        "smoothness": 0.47113970588235293,
+        "dielectric_f0": 0.021568627450980392,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "oak_log_top",
+          "stripped_oak_log_top",
+          "spruce_log_top",
+          "stripped_spruce_log_top"
+        ],
+        "reference": "SPBR22_5 development supervision; cobble uses own reference albedo, not vanillaGT",
+        "no_runtime_source_images": true
+      },
+      "normal_gain": 26.062192130640156,
+      "normal_s": [
+        0.2810759691727074,
+        0.2810759691727074
+      ]
+    },
+    "stone": {
+      "height_supported": true,
+      "ao_mean": 0.9900811887254902,
+      "height_top": 1.0,
+      "height_depth": 0.10979449383066311,
+      "height_train_min": 0.8274509803921568,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        0.001588835694450795,
+        0.43575865845481737
+      ],
+      "normal_s": [
+        0.25649841455679157,
+        0.22124953666530817
+      ],
+      "specular_scalar": {
+        "smoothness": 0.26902573529411766,
+        "dielectric_f0": 0.0196078431372549,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "stone",
+          "andesite"
+        ],
+        "reference": "SPBR22_5 development supervision; cobble uses own reference albedo, not vanillaGT",
+        "no_runtime_source_images": true
+      },
+      "response_scale": 0.5
+    },
+    "cobblestone": {
+      "height_supported": true,
+      "ao_mean": 0.9161611519607845,
+      "height_top": 1.0,
+      "height_depth": 0.21957411281186737,
+      "height_train_min": 0.7490196078431373,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        4.485544912928331,
+        4.716258031165088
+      ],
+      "normal_s": [
+        0.7362801586914344,
+        0.684162419943745
+      ],
+      "specular_scalar": {
+        "smoothness": 0.19067095588235294,
+        "dielectric_f0": 0.0,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "cobblestone"
+        ],
+        "reference": "SPBR22_5 development supervision; cobble uses own reference albedo, not vanillaGT",
+        "no_runtime_source_images": true
+      }
+    },
+    "sand": {
+      "height_supported": true,
+      "height_top": 0.996078431372549,
+      "height_depth": 0.029656834291450343,
+      "height_train_min": 0.9490196078431372,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        5.960051896617402,
+        5.6231259460193606
+      ],
+      "normal_s": [
+        0.10658125394752538,
+        0.10648174602515609
+      ],
+      "ao_mean": 0.9990655637254902,
+      "specular_scalar": {
+        "smoothness": 0.20729166666666668,
+        "dielectric_f0": 0.0,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "sand",
+          "red_sand"
+        ],
+        "reference": "SPBR development-only raw accepted by architect for this calibration; not runtime",
+        "no_holdout": true,
+        "no_runtime_source_images": true
+      }
+    },
+    "gravel": {
+      "height_supported": true,
+      "height_top": 0.9921568627450981,
+      "height_depth": 0.0707831370244859,
+      "height_train_min": 0.9058823529411765,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        2.248194979172574,
+        2.404984683497424
+      ],
+      "normal_s": [
+        0.106847978391067,
+        0.10658125394752538
+      ],
+      "ao_mean": 0.9989583333333333,
+      "specular_scalar": {
+        "smoothness": 0.16060049019607844,
+        "dielectric_f0": 0.0,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "gravel"
+        ],
+        "reference": "SPBR development-only raw accepted by architect for this calibration; not runtime",
+        "no_holdout": true,
+        "no_runtime_source_images": true
+      }
+    },
+    "stone_masonry": {
+      "ao_mean": 0.951905637254902,
+      "specular_scalar": {
+        "smoothness": 0.32814031862745097,
+        "dielectric_f0": 0.00784313725490196,
+        "porosity": 0.0
+      },
+      "specular_B_branch": "porosity",
+      "height_supported": true,
+      "height_response": "predicted_seam_plateau",
+      "face_level": 0.9993808049535604,
+      "seam_level": 0.8888136549583864,
+      "height_top": 0.9993808049535604,
+      "height_train_min": 0.8888136549583864,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        7.732976445200429,
+        8.007752251607792
+      ],
+      "normal_s": [
+        0.72375307401026,
+        0.7975663105515078
+      ],
+      "runtime_supported": true,
+      "provenance": {
+        "calibration_names": [
+          "minecraft:block/stone_bricks",
+          "minecraft:block/mossy_stone_bricks",
+          "minecraft:block/cracked_stone_bricks",
+          "minecraft:block/deepslate_bricks",
+          "minecraft:block/nether_bricks"
+        ],
+        "source": "SPBR authorH and accepted source labels only development; unknown excluded from both scalar means",
+        "normal_fit_input": "frozen model original raw prediction mask, not GT mask",
+        "structure_heldout_sources_used_for_material_fit": true,
+        "runtime_has_no_reference_images_labels_or_mask_lookup": true
+      }
+    },
+    "quartz_masonry": {
+      "ao_mean": 0.9988970588235294,
+      "specular_scalar": {
+        "smoothness": 0.8914828431372549,
+        "dielectric_f0": 0.03529411764705882,
+        "subsurface_code": 255.0
+      },
+      "specular_B_branch": "SSS",
+      "height_supported": true,
+      "height_response": "predicted_seam_plateau",
+      "face_level": 1.0,
+      "seam_level": 0.8980392156862746,
+      "height_top": 1.0,
+      "height_train_min": 0.8980392156862746,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        4.2231178663807825,
+        4.822096120880827
+      ],
+      "normal_s": [
+        0.5998392348482025,
+        0.5998392348482025
+      ],
+      "runtime_supported": true,
+      "provenance": {
+        "calibration_names": [
+          "minecraft:block/quartz_bricks"
+        ],
+        "source": "SPBR authorH and accepted source labels only development; unknown excluded from both scalar means",
+        "normal_fit_input": "frozen model original raw prediction mask, not GT mask",
+        "structure_heldout_sources_used_for_material_fit": true,
+        "runtime_has_no_reference_images_labels_or_mask_lookup": true
+      }
+    },
+    "ceramic_masonry": {
+      "ao_mean": 0.8924019607843138,
+      "specular_scalar": {
+        "smoothness": 0.260171568627451,
+        "dielectric_f0": 0.0,
+        "porosity": 0.0
+      },
+      "specular_B_branch": "porosity",
+      "height_supported": true,
+      "height_response": "predicted_seam_plateau",
+      "face_level": 1.0,
+      "seam_level": 0.8117647058823529,
+      "height_top": 1.0,
+      "height_train_min": 0.8117647058823529,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        7.09568010624625,
+        6.187072410689049
+      ],
+      "normal_s": [
+        0.6773144819501044,
+        0.6773144819501044
+      ],
+      "runtime_supported": true,
+      "provenance": {
+        "calibration_names": [
+          "minecraft:block/bricks"
+        ],
+        "source": "SPBR authorH and accepted source labels only development; unknown excluded from both scalar means",
+        "normal_fit_input": "frozen model original raw prediction mask, not GT mask",
+        "structure_heldout_sources_used_for_material_fit": false,
+        "runtime_has_no_reference_images_labels_or_mask_lookup": true
+      }
+    },
+    "soil_masonry": {
+      "ao_mean": 1.0,
+      "specular_scalar": {
+        "smoothness": 0.2587009803921569,
+        "dielectric_f0": 0.06053921568627451,
+        "porosity": 0.13720703125
+      },
+      "specular_B_branch": "porosity",
+      "height_supported": true,
+      "height_response": "predicted_seam_plateau",
+      "face_level": 1.0,
+      "seam_level": 0.9431372549019604,
+      "height_top": 1.0,
+      "height_train_min": 0.9431372549019604,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        12.771152122142924,
+        11.045429084096712
+      ],
+      "normal_s": [
+        0.832076794250954,
+        0.6748931643927151
+      ],
+      "runtime_supported": true,
+      "provenance": {
+        "calibration_names": [
+          "minecraft:block/mud_bricks"
+        ],
+        "source": "SPBR authorH and accepted source labels only development; unknown excluded from both scalar means",
+        "normal_fit_input": "frozen model original raw prediction mask, not GT mask",
+        "structure_heldout_sources_used_for_material_fit": false,
+        "runtime_has_no_reference_images_labels_or_mask_lookup": true
+      }
+    },
+    "soil_ground": {
+      "height_supported": true,
+      "height_top": 0.996078431372549,
+      "height_response": "dual_bright_dark",
+      "height_bright_depth": 0.023812807212618137,
+      "height_dark_depth": 0.07638256062670445,
+      "height_train_min": 0.8392156862745098,
+      "normal_kind": "height_gradient_bounded",
+      "normal_k": [
+        2.651262776811569,
+        2.800508929656816
+      ],
+      "normal_s": [
+        0.46220816408986587,
+        0.46599154881858096
+      ],
+      "ao_mean": 0.9251876531862745,
+      "specular_B_branch": "porosity",
+      "specular_scalar": {
+        "smoothness": 0.20073146446078433,
+        "dielectric_f0": 0.03137254901960784,
+        "porosity": 0.0
+      },
+      "provenance": {
+        "train_names": [
+          "dirt",
+          "coarse_dirt",
+          "rooted_dirt",
+          "mud"
+        ],
+        "no_holdout": true,
+        "runtime_uses_material_structure_only": true,
+        "reference": "SPBR raw development supervision accepted for this bounded calibration; no reference/image/targets at runtime"
+      },
+      "runtime_supported": true
+    },
+    "foliage": {
+      "height_supported": false,
+      "normal_kind": "visible_luminance_gradient",
+      "normal_unit_mean": [
+        -0.07469177352210653,
+        -0.01883854238177288,
+        0.9970287098619841
+      ],
+      "flat_angle_P95": 43.576117002151506,
+      "runtime_supported": true,
+      "ao_mean": 0.944401133947555,
+      "specular_codes": [
+        74,
+        5,
+        172
+      ],
+      "specular_B_branch": "SSS rawcode; not porosity",
+      "provenance": {
+        "source_names": [
+          "oak_leaves",
+          "spruce_leaves"
+        ],
+        "valid": "base logical alpha>0",
+        "no_holdout": true,
+        "no_runtime_reference": true,
+        "no_height_emission_or_base_modification": true
+      },
+      "normal_k": [
+        0.9554874400907478,
+        1.105827172000873
+      ],
+      "normal_s": [
+        0.8094349081088525,
+        0.7047565288785241
+      ],
+      "quality_status": "weak_surface_candidate_deferred_default",
+      "default_publication": false
+    },
+    "snow": {
+      "height_supported": false,
+      "normal_kind": "visible_vector_mean",
+      "normal_unit_mean": [
+        -0.0041684721013164035,
+        -0.004168472101316402,
+        0.9999826236893724
+      ],
+      "flat_angle_P95": 2.7159485174820364,
+      "runtime_supported": true,
+      "ao_mean": 0.996078431372549,
+      "specular_codes": [
+        56,
+        0,
+        255
+      ],
+      "specular_B_branch": "SSS rawcode; not porosity",
+      "provenance": {
+        "source_names": [
+          "snow"
+        ],
+        "valid": "base logical alpha>0",
+        "no_holdout": true,
+        "no_runtime_reference": true,
+        "no_height_emission_or_base_modification": true
+      },
+      "quality_status": "limited_surface_MVP_no_holdout",
+      "default_publication": true
+    }
+  },
+  "prior_MVP_acceptance": {
+    "accepted_for": "limited0.2.0MVP only by AI lead architect/root instruction, not pixel quality pass",
+    "original_all_gate_passed": false,
+    "exceptions": [
+      "endgrain float normal angle11.493113 slightly worse constant11.430476, encoded value not substituted for float gate",
+      "endgrain macro normal near flat, ring microstructure not preserved",
+      "birch bark height MAE.043499 worse constant.037600",
+      "AO/S profile means and cobblestone coarse approximation; no quantified75percent perception or live rendering validation"
+    ],
+    "failed_ridge": "inactive; not referenced by production descriptor"
+  },
+  "end_calibration": {
+    "train_names": [
+      "oak_log_top",
+      "stripped_oak_log_top",
+      "spruce_log_top",
+      "stripped_spruce_log_top"
+    ],
+    "fit_runs": 1,
+    "combined_source_slope_RMS": 0.1669072349531803,
+    "combined_D_RMS": 0.0064041901815678395,
+    "gain": 26.062192130640156,
+    "bounds": [
+      0.2810759691727074,
+      0.2810759691727074
+    ],
+    "birch_used": false
+  },
+  "masonry_structure_component": {
+    "file": "masonry_input_seam_diagnostic.pt",
+    "schema": "masonry_input_seam_RF5_v1",
+    "parameter_count": 10465,
+    "native_HW": [
+      16,
+      16
+    ],
+    "threshold": 0.5,
+    "postprocessing": "none",
+    "non16": "structure_not_validated; no resizing or q fallback"
+  },
+  "architect_MVP_exception": {
+    "scope": "known-defect offline whole-chain candidate accepted for evaluation by lead/deputy/root; not final release or75percent quality",
+    "original_structure_all_gates_passed": false,
+    "known_defects": {
+      "quartz_FN": 2,
+      "quartz_FP": 6,
+      "nether_FN": 10,
+      "cracked_unknown_positive": 12,
+      "mud_unknown_positive": 38
+    },
+    "calibration_boundary": "all8 reference material style including structure heldout2 used for H/N statistics; not full-chain blind validation",
+    "soil_ground": "unchanged023 independent candidate; known coarseAO/mudR errors retained"
+  },
+  "production_contract": "0.2.5-surface-only-foliage-snow-v1",
+  "surface_only_contract": {
+    "visible": "logical alpha>0",
+    "normal": "flatP95<=3 vector mean; else alpha-aware periodic luminance gradient signedLS/P95tanh",
+    "output": "RGB_n XY+AO; RGB_s; noH/emission; sourceRGBA/tint/cutout unchanged",
+    "snow_scope": "fullcube scope; shared snow.png auxiliary also affects thin layers as accepted MVP boundary; geometry unvalidated; powder not generated",
+    "powder_snow": "audit only, notfit"
+  }
+}
