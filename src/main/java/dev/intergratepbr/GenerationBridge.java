@@ -714,7 +714,7 @@ public final class GenerationBridge {
   input.addProperty("sam2_source",settings.sam2.toAbsolutePath().normalize().toString());
   input.addProperty("warm_component_check","saved_stamps_v1");
   input.addProperty("grate_normal_policy",GRATE_HOLE_EDGE_NORMAL_V2);
-  input.addProperty("refined_metal_normal_policy",REFINED_METAL_FULLSPAN_V2);
+  input.addProperty("refined_metal_normal_policy",REFINED_METAL_FULLSPAN_V2);input.addProperty("trapdoor_aperture_policy",TRAPDOOR_HOLE_RGB_V2);
   input.addProperty("refined_denomination_item","metadata_identity_own_item_f0_v1");
   return input;
  }
@@ -4997,6 +4997,7 @@ public final class GenerationBridge {
  private static final String WOODEN_VESSEL_FLOOR_DEPTH="wooden_vessel_floor_depth";
  private static final String WOODEN_VESSEL_FLOOR_HEIGHT_V1="closed_floor_board_seams_v1";
  private static final String TRAPDOOR_HOLE_RGB_V1="enclosed_hole_rgb_v1";
+ private static final String TRAPDOOR_HOLE_RGB_V2="enclosed_hole_rgb_v2";
 
  private static BitSet trapdoorSideSamples(ResourceManager rm,Block registered,String block,String item,String texture)throws IOException{
   var id=ResourceLocation.parse(block);
@@ -5121,6 +5122,7 @@ public final class GenerationBridge {
    var holes=enclosedTextureHoles(asset);var sides=sideMasks.get(key);
    var proof=apertureEdgeProof(holes,sides);
    if(proof==null)continue;
+   proof.addProperty("policy",TRAPDOOR_HOLE_RGB_V2);
    asset.route.add(TRAPDOOR_HOLE_NORMAL,proof);
    if(addNew)snapshot.assets.put(key,asset);
    else asset.route.add("supported_channels",JSON.toJsonTree(List.of("n","s")));
@@ -16970,7 +16972,7 @@ public final class GenerationBridge {
    catch(com.google.gson.JsonParseException|IllegalStateException invalid){
     throw new IOException("invalid profile component JSON: "+p,invalid);
    }
-  }files.add(f);}d.addProperty("grate_normal_policy",GRATE_HOLE_EDGE_NORMAL_V2);d.addProperty("refined_denomination_item","metadata_identity_own_item_f0_v1");d.addProperty("refined_metal_normal_policy",REFINED_METAL_FULLSPAN_V2);d.add("components",files);return d;
+  }files.add(f);}d.addProperty("grate_normal_policy",GRATE_HOLE_EDGE_NORMAL_V2);d.addProperty("refined_denomination_item","metadata_identity_own_item_f0_v1");d.addProperty("refined_metal_normal_policy",REFINED_METAL_FULLSPAN_V2);d.addProperty("trapdoor_aperture_policy",TRAPDOOR_HOLE_RGB_V2);d.add("components",files);return d;
  }
  private record PendingPublication(Path staged,JsonObject snapshot) {}
  private static PendingPublication parsePendingPublication(String contents){
@@ -17147,7 +17149,7 @@ public final class GenerationBridge {
      }
      if(asset.route.has(TRAPDOOR_HOLE_NORMAL)){
       var reported=result.getAsJsonObject(TRAPDOOR_HOLE_NORMAL);
-      requireGeneratorCapability(key,reported==null?null:reported.get(key),TRAPDOOR_HOLE_RGB_V1);
+      requireGeneratorCapability(key,reported==null?null:reported.get(key),asset.route.getAsJsonObject(TRAPDOOR_HOLE_NORMAL).get("policy").getAsString());
      }
      if(asset.route.has(WOODEN_VESSEL_RIM_NORMAL)){
       var reported=result.getAsJsonObject(WOODEN_VESSEL_RIM_NORMAL);
@@ -17225,6 +17227,7 @@ public final class GenerationBridge {
         asset.route.getAsJsonObject(WOODEN_VESSEL_FLOOR_DEPTH).getAsJsonArray("seam_rows"),223)
         ||channel.equals("n")&&asset.route.has(DIODE_CIRCUIT_DEPTH)&&!validDiodeCircuitDepth(image,asset.route)
       ||channel.equals("n")&&asset.route.has(DAYLIGHT_GRID_DEPTH)&&!validDaylightGridDepth(image,asset.route)
+      ||channel.equals("n")&&asset.route.has(TRAPDOOR_HOLE_NORMAL)&&!validTrapdoorApertureNormal(image,asset)
       ||channel.equals("n")&&!validMaterialLumaNormal(image,asset)
       ||channel.equals("n")&&new JsonPrimitive(GRATE_BORDER_NORMAL_V1).equals(asset.route.get(REFINED_STORAGE_MICRO_NORMAL))
        &&!validGrateBorderNormal(image)
@@ -17262,6 +17265,32 @@ public final class GenerationBridge {
    if(image.getRGB(x,y)!=expected)return false;
   }
   return true;
+ }
+
+ private static boolean validTrapdoorApertureNormal(java.awt.image.BufferedImage image,Asset asset){
+  if(image==null||image.getWidth()!=16||image.getHeight()!=16||image.getColorModel().hasAlpha())return false;
+  try{
+   var proof=asset.route.getAsJsonObject(TRAPDOOR_HOLE_NORMAL);
+   var policy=proof.get("policy").getAsString();
+   if(!Set.of(TRAPDOOR_HOLE_RGB_V1,TRAPDOOR_HOLE_RGB_V2).contains(policy))return false;
+   double strength=policy.equals(TRAPDOOR_HOLE_RGB_V2)?.25:.125;
+   var holes=proof.getAsJsonArray("hole_rows");var sides=proof.getAsJsonArray("side_rows");
+   if(holes.size()!=16||sides.size()!=16)return false;
+   var source=ImageIO.read(new ByteArrayInputStream(asset.png));
+   if(source==null||source.getWidth()!=16||source.getHeight()!=16)return false;
+   for(int y=0;y<16;y++)for(int x=0;x<16;x++){
+    int r=128,g=128,alpha=source.getRGB(x,y)>>>24;
+    if(alpha!=0&&alpha!=255)return false;
+    if(alpha==255&&(sides.get(y).getAsInt()&(1<<x))==0){
+     int dx=(x<15&&(holes.get(y).getAsInt()&(1<<(x+1)))!=0?1:0)-(x>0&&(holes.get(y).getAsInt()&(1<<(x-1)))!=0?1:0);
+     int dy=(y<15&&(holes.get(y+1).getAsInt()&(1<<x))!=0?1:0)-(y>0&&(holes.get(y-1).getAsInt()&(1<<x))!=0?1:0);
+     double length=Math.hypot(dx,dy);
+     if(length>0){r=(int)Math.floor((1+strength*dx/length)*127.5+.5);g=(int)Math.floor((1+strength*dy/length)*127.5+.5);}
+    }
+    if(image.getRGB(x,y)!=(0xff0000ff|(r<<16)|(g<<8)))return false;
+   }
+   return true;
+  }catch(Exception invalid){return false;}
  }
 
  private static boolean validGrateHoleEdgeNormal(java.awt.image.BufferedImage image,JsonObject route){

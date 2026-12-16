@@ -4537,7 +4537,7 @@ def _generate_job(job_path,masonry_report=None):
             elif rim_only:
                 raise ValueError('Missing wooden vessel rim normal proof')
             elif hinge is not None:
-                if (micro is not None or hinge.get('policy')!=TRAPDOOR_HOLE_RGB_V1
+                if (micro is not None or hinge.get('policy') not in (TRAPDOOR_HOLE_RGB_V1,TRAPDOOR_HOLE_RGB_V2)
                     or supported!=(['n'] if profile==TRAPDOOR_HOLE_NORMAL else ['n','s'])
                     or requested not in (['n'],['n','s']) or not set(requested)<=set(supported)):
                     raise ValueError('Invalid trapdoor hole normal job')
@@ -7102,6 +7102,7 @@ MATERIAL_LUMA_NORMALS={
 TRAPDOOR_HOLE_NORMAL='trapdoor_hole_normal'
 WOODEN_VESSEL_RIM_NORMAL='wooden_vessel_rim_normal'
 TRAPDOOR_HOLE_RGB_V1='enclosed_hole_rgb_v1'
+TRAPDOOR_HOLE_RGB_V2='enclosed_hole_rgb_v2'
 IRON_WORK_SURFACE_SPECULAR=(152,255,0)
 WOODEN_VESSEL_FLOOR_DEPTH='wooden_vessel_floor_depth'
 WOODEN_VESSEL_FLOOR_HEIGHT_V1='closed_floor_board_seams_v1'
@@ -7407,7 +7408,8 @@ def aperture_edge_normal(rgba, proof, wooden_rim=False):
     if not enabled.any():
         raise ValueError('No unshared opaque trapdoor hole edge')
     normal=np.full((16,16,3),(128,128,255),dtype=np.uint8)
-    normal[enabled,:2]=np.floor((1+np.stack((dx[enabled],dy[enabled]),axis=1)*(.125/length[enabled,None]))*127.5+.5).astype(np.uint8)
+    strength=.25 if not wooden_rim and proof.get('policy')==TRAPDOOR_HOLE_RGB_V2 else .125
+    normal[enabled,:2]=np.floor((1+np.stack((dx[enabled],dy[enabled]),axis=1)*(strength/length[enabled,None]))*127.5+.5).astype(np.uint8)
     return normal
 
 
@@ -9027,7 +9029,7 @@ def generate_formal_specular_job(job,masonry_report=None):
                     normal_contract=(WOODEN_VESSEL_RIM_NORMAL,TRAPDOOR_HOLE_RGB_V1)
                 elif hinge is not None:
                     pixels=aperture_edge_normal(rgba,hinge)
-                    normal_contract=(TRAPDOOR_HOLE_NORMAL,TRAPDOOR_HOLE_RGB_V1)
+                    normal_contract=(TRAPDOOR_HOLE_NORMAL,hinge['policy'])
                 elif profile in MATERIAL_LUMA_NORMALS:
                     policy,proof_key,coefficient=MATERIAL_LUMA_NORMALS[profile]
                     pixels=material_luma_normal(rgba,asset,proof_key,coefficient)
